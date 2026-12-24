@@ -4,7 +4,11 @@
 
 ### Added
 
-- Publishing to the App Store for Safari extensions, using a signed `.pkg` or `.ipa` file. See the [setup steps](https://github.com/creeperkatze/extension-publish#safari-app-store).
+- Experimental support for publishing Safari extensions to the App Store, using a signed `.pkg` or `.ipa` file. See the [setup steps](https://github.com/creeperkatze/extension-publish#safari-app-store).
+
+### Changed
+
+- Updated dependencies.
 
 ## [1.1.1] - 2026-10-31
 
