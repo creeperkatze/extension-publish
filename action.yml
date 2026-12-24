@@ -222,6 +222,7 @@ inputs:
   safari-build-number:
     description: >
       Build number of the package. Must match its CFBundleVersion and be unique for each upload.
+      If this build already exists, the upload is skipped.
       Required for Safari publishing.
     required: false
 
@@ -242,7 +243,7 @@ inputs:
     description: >
       "What's New" text shown on the App Store.
       A plain string (used for all locales of the app) or a JSON object keyed by locale (e.g. '{"en-US":"..."}').
-      Required by Apple for updates, not allowed for the first version of an app.
+      Required for updates, ignored for the first version of an app.
     required: false
 
 outputs:
@@ -303,11 +304,11 @@ outputs:
   # Safari (App Store)
   safari-upload-id:
     description: >
-      ID of the build upload in App Store Connect.
+      ID of the build upload in App Store Connect. Not set if the upload was skipped.
 
   safari-upload-state:
     description: >
-      Final state of the build upload.
+      Final state of the build upload. Not set if the upload was skipped.
       Possible values: COMPLETE, FAILED.
 
   safari-build-id:

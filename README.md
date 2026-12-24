@@ -106,7 +106,7 @@ Safari extensions are distributed inside an app, so this action needs a signed `
 2. Go to **Users and Access > Integrations > App Store Connect API** and generate a team key with the **App Manager** role.
 3. Note the **Issuer ID** and **Key ID**, and download the `.p8` file. It can only be downloaded once.
 4. Open your app and go to **App Information** to find its **Apple ID**.
-5. Set `ITSAppUsesNonExemptEncryption` in the app's `Info.plist`, otherwise Apple asks for export compliance before each submission.
+5. Set `ITSAppUsesNonExemptEncryption` in the app's `Info.plist`, otherwise you have to answer the export compliance question in App Store Connect before a build can be submitted.
 
 | Secret                   | Where to find it                                          |
 | ------------------------ | --------------------------------------------------------- |
@@ -173,10 +173,10 @@ Safari extensions are distributed inside an app, so this action needs a signed `
 | `safari-api-private-key` | Yes      | -                           | Contents of the `.p8` private key                                                                                            |
 | `safari-app-id`          | Yes      | -                           | Numeric Apple ID of the app                                                                                                  |
 | `safari-package-path`    | Yes      | -                           | Path to the signed `.pkg` (macOS) or `.ipa` (iOS) to upload.<br>`{version}` is replaced with the version from `version-file` |
-| `safari-build-number`    | Yes      | -                           | Must match the package's `CFBundleVersion` and be unique for each upload                                                     |
+| `safari-build-number`    | Yes      | -                           | Must match the package's `CFBundleVersion` and be unique for each upload. If the build already exists, the upload is skipped |
 | `safari-version`         | No       | version from `version-file` | Must match the package's `CFBundleShortVersionString`                                                                        |
 | `safari-publish`         | No       | `true`                      | Set to `false` to upload without submitting for review                                                                       |
-| `safari-release-notes`   | No       | -                           | "What's New" text (plain string or `{"en-US":"..."}` JSON). Required by Apple for updates, not allowed for the first version |
+| `safari-release-notes`   | No       | -                           | "What's New" text (plain string or `{"en-US":"..."}` JSON). Required for updates, ignored for the first version              |
 
 ## 📤 Outputs
 

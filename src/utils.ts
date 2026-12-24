@@ -27,7 +27,7 @@ export function makeAppStoreJwt(keyId: string, issuerId: string, privateKey: str
 	const now = Math.floor(Date.now() / 1000)
 	return encodeJwt(
 		{ alg: 'ES256', kid: keyId, typ: 'JWT' },
-		{ iss: issuerId, iat: now, exp: now + 300, aud: 'appstoreconnect-v1' },
+		{ iss: issuerId, iat: now - 60, exp: now + 300, aud: 'appstoreconnect-v1' },
 		(input) => sign('sha256', Buffer.from(input), { key: privateKey, dsaEncoding: 'ieee-p1363' }),
 	)
 }
