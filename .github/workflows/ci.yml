@@ -13,6 +13,9 @@ on:
         type: string
         required: false
 
+permissions:
+  contents: read
+
 jobs:
   lint:
     name: Lint
