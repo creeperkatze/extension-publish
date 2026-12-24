@@ -1,14 +1,11 @@
 {
-  "compilerOptions": {
-    "target": "ESNext",
-    "module": "ESNext",
-    "types": ["node"],
-    "moduleResolution": "Bundler",
-    "strict": true,
-    "skipLibCheck": true,
-    "outDir": "./lib",
-    "rootDir": "./src"
-  },
-  "include": ["src/**/*.ts"],
-  "exclude": ["node_modules", "dist", "lib"]
+	"compilerOptions": {
+		"target": "ESNext",
+		"module": "ESNext",
+		"types": ["node"],
+		"moduleResolution": "Bundler",
+		"strict": true,
+		"skipLibCheck": true
+	},
+	"include": ["src", "scripts"]
 }
