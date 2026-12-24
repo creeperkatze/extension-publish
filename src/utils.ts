@@ -7,25 +7,27 @@ export interface PublishResult {
   details?: string
 }
 
-export function b64url(data: string | Buffer): string {
-  const buf = typeof data === 'string' ? Buffer.from(data) : data
-  return buf.toString('base64').replace(/\+/g, '-').replace(/\//g, '_').replace(/=/g, '')
+function encodeJwt(header: object, payload: object, signer: (input: string) => Buffer): string {
+  const input = [header, payload].map(part => Buffer.from(JSON.stringify(part)).toString('base64url')).join('.')
+  return `${input}.${signer(input).toString('base64url')}`
 }
 
 export function makeJwt(apiKey: string, apiSecret: string): string {
   const now = Math.floor(Date.now() / 1000)
-  const header = b64url(JSON.stringify({ alg: 'HS256', typ: 'JWT' }))
-  const payload = b64url(JSON.stringify({ iss: apiKey, jti: randomUUID(), iat: now, exp: now + 300 }))
-  const signature = b64url(createHmac('sha256', apiSecret).update(`${header}.${payload}`).digest())
-  return `${header}.${payload}.${signature}`
+  return encodeJwt(
+    { alg: 'HS256', typ: 'JWT' },
+    { iss: apiKey, jti: randomUUID(), iat: now, exp: now + 300 },
+    input => createHmac('sha256', apiSecret).update(input).digest(),
+  )
 }
 
 export function makeAppStoreJwt(keyId: string, issuerId: string, privateKey: string): string {
   const now = Math.floor(Date.now() / 1000)
-  const header = b64url(JSON.stringify({ alg: 'ES256', kid: keyId, typ: 'JWT' }))
-  const payload = b64url(JSON.stringify({ iss: issuerId, iat: now, exp: now + 300, aud: 'appstoreconnect-v1' }))
-  const signature = b64url(sign('sha256', Buffer.from(`${header}.${payload}`), { key: privateKey, dsaEncoding: 'ieee-p1363' }))
-  return `${header}.${payload}.${signature}`
+  return encodeJwt(
+    { alg: 'ES256', kid: keyId, typ: 'JWT' },
+    { iss: issuerId, iat: now, exp: now + 300, aud: 'appstoreconnect-v1' },
+    input => sign('sha256', Buffer.from(input), { key: privateKey, dsaEncoding: 'ieee-p1363' }),
+  )
 }
 
 export async function assertOk(response: Response, context: string): Promise<void> {
