@@ -1,4 +1,4 @@
-import { createHmac, randomUUID } from 'node:crypto'
+import { createHmac, randomUUID, sign } from 'node:crypto'
 import { readFileSync } from 'node:fs'
 
 export interface PublishResult {
@@ -20,6 +20,14 @@ export function makeJwt(apiKey: string, apiSecret: string): string {
   return `${header}.${payload}.${signature}`
 }
 
+export function makeAppStoreJwt(keyId: string, issuerId: string, privateKey: string): string {
+  const now = Math.floor(Date.now() / 1000)
+  const header = b64url(JSON.stringify({ alg: 'ES256', kid: keyId, typ: 'JWT' }))
+  const payload = b64url(JSON.stringify({ iss: issuerId, iat: now, exp: now + 300, aud: 'appstoreconnect-v1' }))
+  const signature = b64url(sign('sha256', Buffer.from(`${header}.${payload}`), { key: privateKey, dsaEncoding: 'ieee-p1363' }))
+  return `${header}.${payload}.${signature}`
+}
+
 export async function assertOk(response: Response, context: string): Promise<void> {
   if (!response.ok) {
     const body = await response.text()
@@ -27,11 +35,7 @@ export async function assertOk(response: Response, context: string): Promise<voi
   }
 }
 
-export function fillVersion(path: string, versionFile = 'package.json'): string {
-  if (!path.includes('{version}')) {
-    return path
-  }
-
+export function readVersion(versionFile = 'package.json'): string {
   let versionData: unknown
   try {
     versionData = JSON.parse(readFileSync(versionFile, 'utf8'))
@@ -50,5 +54,9 @@ export function fillVersion(path: string, versionFile = 'package.json'): string 
     throw new Error(`Version file "${versionFile}" must contain a non-empty string "version" field`)
   }
 
-  return path.replaceAll('{version}', versionData.version)
+  return versionData.version
+}
+
+export function fillVersion(path: string, versionFile?: string): string {
+  return path.includes('{version}') ? path.replaceAll('{version}', readVersion(versionFile)) : path
 }

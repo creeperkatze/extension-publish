@@ -2,6 +2,7 @@ import * as core from '@actions/core'
 import { publishToChrome } from './chrome'
 import { publishToEdge } from './edge'
 import { publishToFirefox } from './firefox'
+import { publishToSafari } from './safari'
 
 const STATUS_LABEL = {
   success: '✅ Success',
@@ -17,6 +18,7 @@ async function run(): Promise<void> {
     ['Chrome Web Store', publishToChrome],
     ['Firefox Add-ons', publishToFirefox],
     ['Edge Add-ons', publishToEdge],
+    ['Safari (App Store)', publishToSafari],
   ] as const) {
     try {
       const result = await fn()

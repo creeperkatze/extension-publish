@@ -1,6 +1,6 @@
 # Extension Publish
 
-A GitHub Action to upload and publish browser extensions to the Chrome Web Store, Firefox Add-ons, and Edge Add-ons.
+A GitHub Action to upload and publish browser extensions to the Chrome Web Store, Firefox Add-ons, Edge Add-ons, and the App Store (Safari).
 
 [![Checks](https://img.shields.io/github/actions/workflow/status/creeperkatze/extension-publish/ci.yml?branch=main&label=checks)](https://github.com/creeperkatze/extension-publish/actions/workflows/ci.yml)
 ![GitHub Issues](https://img.shields.io/github/issues/creeperkatze/extension-publish)
@@ -32,6 +32,15 @@ A GitHub Action to upload and publish browser extensions to the Chrome Web Store
     edge-client-id:       ${{ secrets.EDGE_CLIENT_ID }}
     edge-product-id:      ${{ secrets.EDGE_PRODUCT_ID }}
     edge-zip-path:        ./extension.zip
+
+    # Safari (App Store)
+    safari-api-key-id:      ${{ secrets.SAFARI_API_KEY_ID }}
+    safari-api-issuer-id:   ${{ secrets.SAFARI_API_ISSUER_ID }}
+    safari-api-private-key: ${{ secrets.SAFARI_API_PRIVATE_KEY }}
+    safari-app-id:          ${{ secrets.SAFARI_APP_ID }}
+    safari-package-path:    ./extension.pkg
+    safari-build-number:    ${{ github.run_number }}
+    safari-release-notes:   Bug fixes and improvements
 ```
 
 All stores are optional, only the stores with provided inputs will run.
@@ -87,6 +96,25 @@ All stores are optional, only the stores with provided inputs will run.
 | `EDGE_CLIENT_ID` | Partner Center > Publish API |
 | `EDGE_PRODUCT_ID` | Partner Center > your extension > Extension identity |
 
+---
+
+### Safari (App Store)
+
+Safari extensions are distributed inside an app, so this action needs a signed `.pkg` (macOS) or `.ipa` (iOS) instead of a `.zip`. Build it on a macOS runner with [`xcrun safari-web-extension-packager`](https://developer.apple.com/documentation/safariservices/packaging-a-web-extension-for-safari) and `xcodebuild`. The upload itself works on any runner. To publish for both platforms, use the action once per file.
+
+1. Create an app record in [App Store Connect](https://appstoreconnect.apple.com/apps) and fill in the required metadata.
+2. Go to **Users and Access > Integrations > App Store Connect API** and generate a team key with the **App Manager** role.
+3. Note the **Issuer ID** and **Key ID**, and download the `.p8` file. It can only be downloaded once.
+4. Open your app and go to **App Information** to find its **Apple ID**.
+5. Set `ITSAppUsesNonExemptEncryption` in the app's `Info.plist`, otherwise Apple asks for export compliance before each submission.
+
+| Secret | Where to find it |
+|---|---|
+| `SAFARI_API_KEY_ID` | App Store Connect > Users and Access > Integrations |
+| `SAFARI_API_ISSUER_ID` | App Store Connect > Users and Access > Integrations |
+| `SAFARI_API_PRIVATE_KEY` | Contents of the downloaded `.p8` file |
+| `SAFARI_APP_ID` | App Store Connect > your app > App Information > Apple ID |
+
 ## 📥 Inputs
 
 ### Global
@@ -136,6 +164,20 @@ All stores are optional, only the stores with provided inputs will run.
 | `edge-publish` | No | `true` | Set to `false` to upload without publishing |
 | `edge-notes` | No | - | Certification notes for Microsoft reviewers |
 
+### Safari (App Store)
+
+| Input | Required | Default | Description |
+|---|---|---|---|
+| `safari-api-key-id` | Yes | - | App Store Connect API key ID |
+| `safari-api-issuer-id` | Yes | - | App Store Connect API issuer ID |
+| `safari-api-private-key` | Yes | - | Contents of the `.p8` private key |
+| `safari-app-id` | Yes | - | Numeric Apple ID of the app |
+| `safari-package-path` | Yes | - | Path to the signed `.pkg` (macOS) or `.ipa` (iOS) to upload.<br>`{version}` is replaced with the version from `version-file` |
+| `safari-build-number` | Yes | - | Must match the package's `CFBundleVersion` and be unique for each upload |
+| `safari-version` | No | version from `version-file` | Must match the package's `CFBundleShortVersionString` |
+| `safari-publish` | No | `true` | Set to `false` to upload without submitting for review |
+| `safari-release-notes` | No | - | "What's New" text (plain string or `{"en-US":"..."}` JSON). Required by Apple for updates, not allowed for the first version |
+
 ## 📤 Outputs
 
 | Output | Store | Description |
@@ -151,6 +193,11 @@ All stores are optional, only the stores with provided inputs will run.
 | `edge-upload-status` | Edge | Upload status (`Succeeded`, `Failed`, `InProgress`) |
 | `edge-publish-operation-id` | Edge | Operation ID from the publish step |
 | `edge-publish-status` | Edge | Publish status (`Succeeded`, `Failed`, `InProgress`) |
+| `safari-upload-id` | Safari | ID of the build upload |
+| `safari-upload-state` | Safari | Upload state (`COMPLETE`, `FAILED`) |
+| `safari-build-id` | Safari | ID of the processed build |
+| `safari-version-id` | Safari | ID of the App Store version |
+| `safari-review-state` | Safari | State of the review submission (e.g. `WAITING_FOR_REVIEW`) |
 
 ## 📜 License
 

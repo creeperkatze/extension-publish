@@ -1,5 +1,5 @@
 name: 'Extension Publish'
-description: 'A GitHub Action to upload and publish browser extensions to the Chrome Web Store, Firefox Add-ons, and Edge Add-ons.'
+description: 'A GitHub Action to upload and publish browser extensions to the Chrome Web Store, Firefox Add-ons, Edge Add-ons, and the App Store (Safari).'
 author: 'creeperkatze'
 
 branding:
@@ -185,6 +185,66 @@ inputs:
       Certification notes for Microsoft reviewers.
     required: false
 
+  # Safari (App Store)
+  safari-api-key-id:
+    description: >
+      Key ID of an App Store Connect team API key.
+      Required for Safari publishing.
+    required: false
+
+  safari-api-issuer-id:
+    description: >
+      Issuer ID shown above the team API keys in App Store Connect.
+      Required for Safari publishing.
+    required: false
+
+  safari-api-private-key:
+    description: >
+      Contents of the .p8 private key file downloaded from App Store Connect.
+      Required for Safari publishing.
+    required: false
+
+  safari-app-id:
+    description: >
+      Numeric Apple ID of the app (e.g. "1234567890").
+      Found in App Store Connect under App Information.
+      Required for Safari publishing.
+    required: false
+
+  safari-package-path:
+    description: >
+      Path to the signed .pkg (macOS) or .ipa (iOS) file containing the extension.
+      The platform is determined by the file extension.
+      Required for Safari publishing.
+      `{version}` is replaced with the version from `version-file`.
+    required: false
+
+  safari-build-number:
+    description: >
+      Build number of the package. Must match its CFBundleVersion and be unique for each upload.
+      Required for Safari publishing.
+    required: false
+
+  safari-version:
+    description: >
+      Version of the package. Must match its CFBundleShortVersionString.
+      Defaults to the version from `version-file`.
+    required: false
+
+  safari-publish:
+    description: >
+      Whether to submit the build for App Store review after a successful upload.
+      Set to "false" to only upload the build (e.g. for TestFlight).
+    required: false
+    default: 'true'
+
+  safari-release-notes:
+    description: >
+      "What's New" text shown on the App Store.
+      A plain string (used for all locales of the app) or a JSON object keyed by locale (e.g. '{"en-US":"..."}').
+      Required by Apple for updates, not allowed for the first version of an app.
+    required: false
+
 outputs:
   # Chrome Web Store
   chrome-upload-state:
@@ -239,6 +299,28 @@ outputs:
     description: >
       Final status of the publish operation.
       Possible values: Succeeded, Failed.
+
+  # Safari (App Store)
+  safari-upload-id:
+    description: >
+      ID of the build upload in App Store Connect.
+
+  safari-upload-state:
+    description: >
+      Final state of the build upload.
+      Possible values: COMPLETE, FAILED.
+
+  safari-build-id:
+    description: >
+      ID of the processed build. Only set when publishing.
+
+  safari-version-id:
+    description: >
+      ID of the App Store version the build was added to. Only set when publishing.
+
+  safari-review-state:
+    description: >
+      State of the review submission, typically WAITING_FOR_REVIEW. Only set when publishing.
 
 runs:
   using: 'node24'
