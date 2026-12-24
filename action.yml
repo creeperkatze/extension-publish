@@ -1,5 +1,5 @@
 name: 'Extension Publish'
-description: 'A GitHub Action to upload and publish browser extensions to the Chrome Web Store, Firefox Add-ons, Edge Add-ons, and the App Store (Safari).'
+description: 'Publish browser extensions to the Chrome Web Store, Firefox Add-ons, Edge Add-ons, and the App Store (Safari).'
 author: 'creeperkatze'
 
 branding:
