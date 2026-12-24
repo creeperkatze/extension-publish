@@ -25,7 +25,8 @@ jobs:
     needs: ci
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           ref: ${{ inputs.tag || github.ref }}
           fetch-depth: 0
@@ -49,12 +50,15 @@ jobs:
           } >> "$GITHUB_OUTPUT"
 
       - name: Move major version tag
+        env:
+          TAG: ${{ inputs.tag || github.ref_name }}
         run: |
-          MAJOR=$(echo ${{ inputs.tag || github.ref_name }} | sed 's/\(v[0-9]*\).*/\1/')
-          git tag -f $MAJOR ${{ inputs.tag || github.ref_name }}
-          git push origin $MAJOR --force
+          MAJOR="${TAG%%.*}"
+          git tag -f "$MAJOR" "$TAG"
+          git push origin "$MAJOR" --force
 
-      - uses: softprops/action-gh-release@b8fc24e13ab96efed5a0dd7ec0e96411a26065e3 # v3.1.0
+      - name: Create GitHub release
+        uses: softprops/action-gh-release@b8fc24e13ab96efed5a0dd7ec0e96411a26065e3 # v3.1.0
         with:
           body: ${{ steps.notes.outputs.body }}
           draft: true
