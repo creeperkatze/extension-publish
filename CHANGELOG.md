@@ -2,6 +2,8 @@
 
 ## [Unreleased]
 
+## [1.2.0] - 2026-12-24
+
 ### Added
 
 - Experimental support for publishing Safari extensions to the App Store, using a signed `.pkg` or `.ipa` file. See the [setup steps](https://github.com/creeperkatze/extension-publish#safari-app-store).
@@ -74,7 +76,8 @@
 
 Initial release.
 
-[Unreleased]: https://github.com/creeperkatze/extension-publish/compare/v1.1.1...HEAD
+[Unreleased]: https://github.com/creeperkatze/extension-publish/compare/v1.2.0...HEAD
+[1.2.0]: https://github.com/creeperkatze/extension-publish/compare/v1.1.1...v1.2.0
 [1.1.1]: https://github.com/creeperkatze/extension-publish/compare/v1.1.0...v1.1.1
 [1.1.0]: https://github.com/creeperkatze/extension-publish/compare/v1.0.12...v1.1.0
 [1.0.12]: https://github.com/creeperkatze/extension-publish/compare/v1.0.11...v1.0.12
